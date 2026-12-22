@@ -1,0 +1,23 @@
+name: Deploy to LocalStack
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: [self-hosted, localstack]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: npm install -g @localstack/lstk
+      - run: curl -f http://localhost:4566/_localstack/health
+      - run: lstk terraform init
+      - run: lstk terraform apply -auto-approve
+        
